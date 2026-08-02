@@ -2,7 +2,7 @@
 
 `kiro-usability-expert` · Kiro Power · **Knowledge Base** 型態 · 優先度 **P3**
 
-> ⚠️ **這個 repo 目前只有骨架，內容尚未撰寫。** 這份 README 就是它的建置規格——照著填就對了。
+> ✅ **內容已撰寫完成**（`POWER.md` ＋ 8 份 steering）。本 README 保留為建置規格與整合指引。
 
 服務於 [kiro-multi-agent-game-studio](https://github.com/hoycdanny/kiro-multi-agent-game-studio) 的 `usability-tester`。
 
@@ -35,20 +35,22 @@
 
 Kiro 只會在需要時載入對應的 steering，所以**檔案要切得夠細、職責單一**，不要寫成一份大檔。
 
-| 檔名 | 該寫什麼 | 完成 |
+| 檔名 | 內容 | 完成 |
 |------|---------|------|
-| `usability-general.md` | 入口。基準原則、**最重要的誠實聲明：agent 不能真的玩遊戲**，本 Power 提供評估框架而非替代真人測試 | ☐ |
-| `onboarding-evaluation.md` | 新手引導評估框架、首次遊玩的認知負荷檢查清單 | ☐ |
-| `friction-analysis.md` | 卡關點分析方法、從可觀察訊號（重試次數/停留時間）推論的限制 | ☐ |
-| `ui-heuristics.md` | 遊戲 UI 的可用性啟發式（不同於一般軟體） | ☐ |
-| `accessibility-review.md` | 色盲/字級/字幕/操作替代方案的檢查 | ☐ |
-| `playtest-protocol.md` | 怎麼設計一次有效的真人 playtest、該問什麼、該避免的引導性問題 | ☐ |
-| `verification-policy.md` | 哪些結論可從資料得出、哪些必須真人驗證 | ☐ |
-| `language-zh-tw.md` | 語言慣例 | ☐ |
+| `advisory-engagement.md` | 入口。必問三前提（證據／類型／平台）、7 步排查順序、如何拒絕「幫我玩一下」、依 milestone 的交付物、與其他三條測試線的分工 | ☑ |
+| `usability-general.md` | **agent 不能真的玩遊戲的完整說明與推論**、可量化 vs 只能人類判斷對照表、遙測給「哪裡」真人給「為什麼」、可用性與難度／功能／美感的分線 | ☑ |
+| `onboarding-evaluation.md` | 機制清單為評估前提、每個機制的十項檢查、just-in-time vs 前載、可跳過×可重看四象限、認知負荷的可執行規則、教學軟鎖稽核 | ☑ |
+| `friction-analysis.md` | 漏斗與穩健異常偵測、樣本量區間計算、存活者偏誤與五種混淆、**重試訊號的雙義性與事前分類**、無遙測時只能給假設、最小埋點規格 | ☑ |
+| `playtest-design.md` | 質性 vs 量化、樣本量模型與其在遊戲上的失效條件、招募禁忌、think-aloud 兩種形式、任務設計、主持紀律、事前登記、偏見對照表、S1–S4 對映 | ☑ |
+| `heuristics.md` | 遊戲專用啟發式十五條（各附「怎麼從規格檢查」與「失敗徵狀」）、為何通用 Web 原則不夠、**預測 vs 發現的判準**、啟發式抓不到的七類 | ☑ |
+| `verification-policy.md` | **不能玩遊戲在驗證上的三個後果**、五級證據等級、禁止產出的陳述、Delivery Manifest 的 status 判定、結論證據需求速查 | ☑ |
+| `language-zh-tw.md` | 語言慣例、可用性術語原文保留、**預測與發現的措辭必須不同**、比例一律附樣本量 | ☑ |
+
+> 檔名與早期規劃略有調整：`ui-heuristics.md` → `heuristics.md`（清單涵蓋範圍不只 UI，也含回饋、學習、控制）、`playtest-protocol.md` → `playtest-design.md`，並新增入口檔 `advisory-engagement.md` 以對齊其他顧問型 Power。`accessibility-review.md` 未獨立成檔——無障礙的**設計檢查**已納入 `heuristics.md` §6（顏色、字級、時序要求、輸入替代），而**法定要求**依能力邊界交 `kiro-game-compliance-expert`，本 Power 不宣稱任何設計合規，獨立成檔會讓讀者誤以為本 Power 能做合規判斷。
 
 ### 三份必備
 
-1. **入口檔**（`usability-general.md`）——`POWER.md` 要明確指示「任何任務先讀這份」
+1. **入口檔**（`advisory-engagement.md`，基準原則與誠實聲明在 `usability-general.md`）——`POWER.md` 已明確指示「任何任務先讀這份」
 2. **`verification-policy.md`**——來源層級（官方文件 > 產業指引 > 社群）與「會過期的斷言清單」
 3. **`language-zh-tw.md`**——語言慣例，沿用既有 Power
 
