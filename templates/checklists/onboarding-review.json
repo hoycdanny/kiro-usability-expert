@@ -1,0 +1,124 @@
+{
+  "template_id": "onboarding-review",
+  "schema_version": "1.0.0",
+  "description": "新手引導與 FTUE 的靜態檢查清單，依 FTUE 六段模型組織。定義見 steering/onboarding-evaluation.md 第 2、5 節。",
+  "checked_date": "2026-08-02",
+
+  "status_vocabulary": {
+    "pass": "已確認符合",
+    "fail": "已確認不符合",
+    "n/a": "不適用於本產品，需填 note 說明原因",
+    "needs_playtest": "無法靜態判定，需真人實測。不等於 pass"
+  },
+
+  "prerequisites": {
+    "note": "以下三項未填完之前，本清單的結果無效。見 steering/usability-general.md 第 3.1 節。",
+    "target_audience": "目標客群的既有技能與是否玩過前作",
+    "platforms_and_inputs": "平台與輸入方式",
+    "intentional_difficulties": "哪些困難是刻意設計的"
+  },
+
+  "sections": [
+    {
+      "segment": 1,
+      "name": "首次啟動",
+      "items": [
+        { "id": "S1-01", "check": "從啟動到可操作的前置步驟數已盤點，且每一步都有存在理由", "status": "", "note": "" },
+        { "id": "S1-02", "check": "開場動畫與過場可跳過，且跳過狀態被記住", "status": "", "note": "" },
+        { "id": "S1-03", "check": "未在玩家缺乏依據時強制其做設定決策（難度、畫質、鍵位）", "status": "", "note": "" },
+        { "id": "S1-04", "check": "若要求權限或帳號，已說明用途且非必要者可延後", "status": "", "note": "" },
+        { "id": "S1-05", "check": "語言預設依系統語言，且可在不重啟的情況下更改", "status": "", "note": "" }
+      ]
+    },
+    {
+      "segment": 2,
+      "name": "首次操作",
+      "items": [
+        { "id": "S2-01", "check": "玩家可操作的時點有明確訊號", "status": "", "note": "" },
+        { "id": "S2-02", "check": "首個提示說明「目的」而非僅「按鍵」", "status": "", "note": "" },
+        { "id": "S2-03", "check": "提示位置鄰近其所指涉的目標", "status": "", "note": "" },
+        { "id": "S2-04", "check": "提示不會在玩家讀完前消失，或消失後可重新喚出", "status": "", "note": "" },
+        { "id": "S2-05", "check": "提示中的圖示與術語都是玩家此刻已認識的", "status": "", "note": "" },
+        { "id": "S2-06", "check": "鍵位提示與玩家實際使用的輸入裝置一致，切換裝置時圖示同步更新", "status": "", "note": "" }
+      ]
+    },
+    {
+      "segment": 3,
+      "name": "首次目標",
+      "items": [
+        { "id": "S3-01", "check": "任一時點只有一個主要目標", "status": "", "note": "" },
+        { "id": "S3-02", "check": "目標敘述包含具體的下一步動作", "status": "", "note": "" },
+        { "id": "S3-03", "check": "目標進度可見", "status": "", "note": "" },
+        { "id": "S3-04", "check": "目標可在遺忘後重新查詢", "status": "", "note": "" }
+      ]
+    },
+    {
+      "segment": 4,
+      "name": "首次失敗",
+      "priority_note": "本段是整份清單中價值最高的部分。「難」沒問題，「不知道為什麼死」有問題。",
+      "items": [
+        { "id": "S4-01", "check": "失敗原因在畫面上可辨識，不是只顯示「失敗」", "status": "", "note": "" },
+        { "id": "S4-02", "check": "失敗到可再試之間無不可跳過的長流程", "status": "", "note": "" },
+        { "id": "S4-03", "check": "重試不需重做已完成且已證明會做的部分", "status": "", "note": "" },
+        { "id": "S4-04", "check": "首次失敗的懲罰強度與學習目的相稱", "status": "", "note": "" },
+        { "id": "S4-05", "check": "玩家能用自己的話說出失敗原因", "status": "needs_playtest", "note": "見 steering/onboarding-evaluation.md 第 6.2 節" }
+      ]
+    },
+    {
+      "segment": 5,
+      "name": "首次自主",
+      "priority_note": "段 5 判準只能靠無提示複測，不可靜態判定。",
+      "items": [
+        { "id": "S5-01", "check": "引導有明確的結束點", "status": "", "note": "" },
+        { "id": "S5-02", "check": "引導期教的機制與結束後立即需要的機制一致", "status": "", "note": "" },
+        { "id": "S5-03", "check": "引導結束後的難度不出現斷崖式跳升", "status": "", "note": "" },
+        { "id": "S5-04", "check": "提示不會無限期持續", "status": "", "note": "" },
+        { "id": "S5-05", "check": "移除所有提示後玩家能完成同類任務", "status": "needs_playtest", "note": "見 steering/onboarding-evaluation.md 第 6.1 節" }
+      ]
+    },
+    {
+      "segment": 6,
+      "name": "首次回訪",
+      "items": [
+        { "id": "S6-01", "check": "再次啟動時提供「上次進度／下一步」的提示", "status": "", "note": "" },
+        { "id": "S6-02", "check": "操作可重新查詢", "status": "", "note": "" },
+        { "id": "S6-03", "check": "離線期間的變動（版本更新、活動結束）有告知", "status": "", "note": "" }
+      ]
+    },
+    {
+      "segment": "cross",
+      "name": "跨段",
+      "items": [
+        { "id": "X-01", "check": "新概念引入速率已盤點（每分鐘或每場景引入幾個新名詞、資源、機制）", "status": "", "note": "" },
+        { "id": "X-02", "check": "未解釋術語清單已產出", "status": "", "note": "" },
+        { "id": "X-03", "check": "所有教學內容有可回查的位置", "status": "", "note": "" },
+        { "id": "X-04", "check": "引導在所有支援的輸入方式上都成立", "status": "", "note": "" },
+        { "id": "X-05", "check": "引導在所有支援的語言下版面不破", "status": "", "note": "見 steering/localization-usability.md" },
+        { "id": "X-06", "check": "引導不依賴僅以顏色或僅以音效傳達的資訊", "status": "", "note": "見 steering/accessibility-review.md" },
+        { "id": "X-07", "check": "引導可在不使用滑鼠、不使用聲音、不使用色彩區分的條件下完成", "status": "", "note": "" },
+        { "id": "X-08", "check": "核心機制不依賴外部 Wiki 或社群才能學會", "status": "", "note": "" },
+        { "id": "X-09", "check": "已用乾淨帳號與乾淨裝置驗證過首次體驗", "status": "", "note": "舊帳號的進度與設定會污染 FTUE 檢查" }
+      ]
+    }
+  ],
+
+  "cognitive_load_inventory": {
+    "note": "以下為可靜態盤點的量。數字本身不是結論，異常值是假設來源。見 steering/onboarding-evaluation.md 第 3 節。",
+    "new_concepts_per_minute": null,
+    "simultaneous_variables_to_track": null,
+    "steps_before_first_action": null,
+    "undefined_terms_count": null,
+    "concurrent_hints_max": null,
+    "complex_input_operations_count": null,
+    "max_gap_between_teach_and_use": null,
+    "lookup_available": null
+  },
+
+  "summary": {
+    "pass_count": null,
+    "fail_count": null,
+    "na_count": null,
+    "needs_playtest_count": null,
+    "note": "needs_playtest 的項目應轉入 templates/reports/usability-findings-report.json 的 pending_verification。"
+  }
+}

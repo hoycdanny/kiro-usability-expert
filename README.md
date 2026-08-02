@@ -1,124 +1,280 @@
-# 遊戲可用性評估專家
+# Kiro Usability Expert
 
-`kiro-usability-expert` · Kiro Power · **Knowledge Base** 型態 · 優先度 **P3**
+[English](README.md) | [繁體中文](README_ZH.md) | [简体中文](README_CN.md) | [日本語](README_JP.md) | [한국어](README_KR.md)
 
-> ⚠️ **這個 repo 目前只有骨架，內容尚未撰寫。** 這份 README 就是它的建置規格——照著填就對了。
+> **Note on language availability**: READMEs are available in 5 languages and are kept structurally parallel so a change in one is easy to mirror in the others. Steering files (domain knowledge) are written in Traditional Chinese, each with a bilingual file-purpose comment and an English summary block at the top. You do not need to read the steering files directly — the Power responds in whatever language you use. If you hit a language barrier, please open an issue.
 
-服務於 [kiro-multi-agent-game-studio](https://github.com/hoycdanny/kiro-multi-agent-game-studio) 的 `usability-tester`。
+Turn your IDE into a game usability consultant. This Power covers first-time user experience (FTUE) evaluation, friction and drop-off analysis, game UI heuristics, accessibility review, telemetry instrumentation design, human playtest design, and report delivery — with **13** domain knowledge files and **8** loadable templates.
+
+**Type: Knowledge Base Power** (pure knowledge layer, no MCP server, no external dependencies).
+
+**Scope: engine-agnostic and genre-agnostic.** Unity, Unreal, Godot, Cocos, PixiJS, in-house engines; web, mobile, console, PC, VR; any genre, and also software with gamified elements. Where a recommendation only holds for a specific engine or genre, the Power says so.
 
 ---
 
-## 這個 Power 要解決什麼
+## ⚠️ The most important thing about this Power
 
-這個 Power 最重要的是它的**誠實邊界**：agent 不能真的玩遊戲，所以它提供的是評估框架與 playtest 設計方法，而非替代真人測試。把這條邊界寫清楚，比提供更多啟發式更有價值。
+**An AI cannot play your game.**
 
-## 為什麼知識要放在 Power 而不是 agent prompt
+It has no hands, no eyes, no vestibular system, no muscle memory. It does not get tired and it does not quit after the eleventh failure.
 
-上游專案採兩層架構：**agent 是組織層**（誰做、何時做、用什麼 Contract 交付給誰），**Power 是領域知識層**（這個領域實際上要怎麼正確做）。
+So this Power provides **evaluation frameworks and research design, not a substitute for testing with real people**. This is not boilerplate disclaiming — it is a technical fact that determines the output format. Everything this Power produces is one of three things:
 
-原因是實證的：該專案的 `unity-team` 曾在 prompt 裡累積 **7 處實際不存在的 API**（`manage_asset(list)`、`manage_editor(action:"build")`、`manage_graphics(get_rendering_stats)` 等），其中「連線自檢先讀 `project_info`」還是基於一個不該假設存在的 resource。手抄在 prompt 裡的工具與領域知識會過時；放在 Power 裡才能獨立於專案持續更新。
+| Output type | Meaning |
+|---|---|
+| **Candidate hypothesis** | "There may be a problem here, because X. Verify with method Y." |
+| **Research design** | "To answer that question: which method, whom to recruit, what sample size, what to ask, what to record." |
+| **Statically verifiable fact** | "This setting does not exist." "This font size is 14." "This behaviour is not instrumented." |
 
-所以這個 repo 的內容**不要複製回 agent prompt**，agent 需要時會來讀。
+It is **never** "players will find this hard", "this feels bad", or "this is more fun".
 
-## 規格
+Stating that boundary clearly is worth more than adding fifty more heuristics. The full capability boundary table is in [`POWER.md`](POWER.md).
 
-| 項目 | 內容 |
-|------|------|
-| Power 名稱 | `kiro-usability-expert` |
-| 型態 | **Knowledge Base Power**（純知識，無 MCP） |
-| MCP server | 無（`mcpServers` 留空或不放 `mcp.json`） |
-| 受益 agent | `usability-tester` |
-| 參考範本 | [`kiro-gaming-wallet-expert`](https://github.com/hoycdanny/kiro-gaming-wallet-expert) — 結構直接照抄，維護才不會分裂 |
-| 建議 keywords | `usability, onboarding, ux, playtest, accessibility, friction, heuristics` |
+---
 
-## 要寫的 steering 檔案（8 份）
+## Why game usability is not software usability
 
-Kiro 只會在需要時載入對應的 steering，所以**檔案要切得夠細、職責單一**，不要寫成一份大檔。
+In ordinary software, any difficulty is a defect. In games, **difficulty may be the product**.
 
-| 檔名 | 該寫什麼 | 完成 |
-|------|---------|------|
-| `usability-general.md` | 入口。基準原則、**最重要的誠實聲明：agent 不能真的玩遊戲**，本 Power 提供評估框架而非替代真人測試 | ☐ |
-| `onboarding-evaluation.md` | 新手引導評估框架、首次遊玩的認知負荷檢查清單 | ☐ |
-| `friction-analysis.md` | 卡關點分析方法、從可觀察訊號（重試次數/停留時間）推論的限制 | ☐ |
-| `ui-heuristics.md` | 遊戲 UI 的可用性啟發式（不同於一般軟體） | ☐ |
-| `accessibility-review.md` | 色盲/字級/字幕/操作替代方案的檢查 | ☐ |
-| `playtest-protocol.md` | 怎麼設計一次有效的真人 playtest、該問什麼、該避免的引導性問題 | ☐ |
-| `verification-policy.md` | 哪些結論可從資料得出、哪些必須真人驗證 | ☐ |
-| `language-zh-tw.md` | 語言慣例 | ☐ |
+|  | Ordinary software | Games |
+|---|---|---|
+| Status of difficulty | Always a defect | **May be the product** |
+| Efficiency | Higher is better | Too high destroys the experience |
+| Information disclosure | Clearer is better | **Deliberate concealment** is a core mechanic |
+| Time pressure | Should be removed | **Deliberately applied** as a core mechanic |
+| Failure | Should be prevented | **Necessary** — the source of learning and tension |
 
-### 三份必備
+So the first step is not finding difficulty but **classifying** it:
 
-1. **入口檔**（`usability-general.md`）——`POWER.md` 要明確指示「任何任務先讀這份」
-2. **`verification-policy.md`**——來源層級（官方文件 > 產業指引 > 社群）與「會過期的斷言清單」
-3. **`language-zh-tw.md`**——語言慣例，沿用既有 Power
+```
+Player fails / stalls / quits at X
+  ├─ What they wanted to do was blocked by UI, feedback or information
+  │     → unintentional difficulty = usability defect ✅
+  ├─ They know what to do and how, but lack the skill
+  │     → intentional difficulty = design challenge ❌ not a defect
+  └─ They cannot tell what they did wrong
+        → the challenge is intentional, but "cannot identify the cause of
+          failure" is a defect
+```
 
-## 驗證來源
+The third case is the most valuable finding in practice: **"hard" is fine, "no idea why I died" is not.**
 
-遊戲無障礙指引（Game Accessibility Guidelines）、公開的遊戲可用性研究方法文獻。
+Classifying requires design intent, and design intent exists only in the designer's head. So when intent is unconfirmed this Power gives a **dual conclusion** rather than guessing. Misreporting a deliberately designed challenge as a defect is the easiest and most credibility-damaging mistake available, and the severity rubric enforces this: **a finding whose intent is unconfirmed cannot be rated P0.**
 
-> **每條可能過期的斷言都要標查核日期。** 這是既有 Power（`kiro-slot-game-expert`、`kiro-comfyui-accelerator`）最有價值的設計之一。
+---
 
-## `POWER.md` 該有什麼
+## Why the knowledge lives in a Power, not an agent prompt
+
+The upstream project uses a two-layer architecture: **agents are the coordination layer** (who does what, when, and under which contract), **Powers are the domain knowledge layer** (how this domain is actually done correctly).
+
+The reason is empirical. That project's `unity-team` accumulated **7 references to APIs that do not exist** in its prompt. Knowledge hand-copied into a prompt goes stale; knowledge in a Power can be maintained independently of any one project.
+
+So do not copy this repository's content back into an agent prompt. The agent reads it when needed.
+
+---
+
+## Contents
+
+### 13 steering files
+
+Kiro loads only the steering file relevant to the task, so the files are deliberately narrow and single-purpose.
+
+| File | Responsibility |
+|---|---|
+| **`usability-general.md`** | **Entry point — read first for any task.** Honest boundary, intentional/unintentional difficulty classification, five-stage process, glossary, routing table |
+| **`verification-policy.md`** | **Epistemic discipline.** Confidence levels, source authority order, six evidence levels, what must be verified by humans, forbidden inferences, expiring-claims register, industry folklore numbers that must not be cited |
+| `onboarding-evaluation.md` | FTUE six-segment model, whether a tutorial is warranted at all, cognitive load inventory, cost of each tutorial format, hint-free retest design |
+| `friction-analysis.md` | Eight friction categories and elimination order, **signal ambiguity table**, 14 confounds, what is possible with source code only |
+| `ui-heuristics.md` | World layer vs interface layer, **per-item applicability ruling on Nielsen's ten**, game-specific heuristics G1–G16, UI taxonomy, evaluation procedure |
+| `accessibility-review.md` | Legal / platform / guideline layer separation, CVAA, EAA, WCAG, **why there is no universal numeric threshold**, per-impairment checklists, limits of automated tooling |
+| `telemetry-instrumentation.md` | Instrumentation gap inventory, usability vs business telemetry, mandatory common fields, four minimum event sets, 15 common instrumentation errors |
+| `localization-usability.md` | Text expansion, string composition anti-patterns, RTL, CJK typesetting rules, subtitle timing, **pseudolocalization** |
+| `playtest-protocol.md` | Method selection, **sample size mathematics**, recruitment and screening, moderator script, **question phrasings to avoid**, controlled observation tags |
+| `research-ethics-consent.md` | Ten mandatory disclosures, **minors as participants**, recording tiers, participants with disabilities, the NDA/consent tension |
+| `report-deliverables.md` | **Three-axis severity rubric**, **observation/interpretation/recommendation separation**, seven-chapter report structure, 13 anti-patterns |
+| `platform-requirements.md` | Three classes of requirement, publicly verifiable sources, **how to handle NDA-protected certification documents**, written enquiry |
+| `language-zh-tw.md` | Language selection, terminology handling, output language conventions |
+
+### 8 loadable templates
+
+Files under `templates/` **actually exist** — they are not planned paths.
+
+| File | Purpose |
+|---|---|
+| `checklists/onboarding-review.json` | FTUE six-segment static checklist + cognitive load inventory |
+| `checklists/ui-heuristic-evaluation.json` | Heuristic evaluation record sheet |
+| `checklists/accessibility-review.json` | Per-impairment accessibility checklist with layer tagging |
+| `instrumentation/ftue-telemetry-schema.json` | Usability telemetry event schema |
+| `protocols/moderated-playtest-script.md` | Moderator script and observation record sheet |
+| `protocols/consent-form-outline.md` | Informed consent structural outline |
+| `reports/usability-findings-report.json` | Structured findings delivery format |
+| `reports/severity-rubric.json` | Three-axis severity rubric and override rules |
+
+> `consent-form-outline.md` is a **structural outline, not a usable legal document**. Wording must be confirmed by counsel.
+
+### 8 workflows
+
+FTUE evaluation · friction and drop-off analysis · UI heuristic evaluation · accessibility review · instrumentation design · human playtest design · localization usability check · report delivery
+
+Step-by-step in [`POWER.md`](POWER.md).
+
+---
+
+## Design characteristics
+
+### Every expiring claim carries a checked date
+
+Current checked date: **2026-08-02**. The maintenance register is in `steering/verification-policy.md`.
+
+Confidence levels follow the convention shared across this Power family:
+
+| Level | Definition |
+|---|---|
+| `HIGH` | Read directly from an official primary source, publicly retrievable, link included |
+| `MEDIUM` | Credible but secondary, or a primary source exists but was not read. **Must not be used as an acceptance criterion** |
+| `UNVERIFIED` | Industry folklore, marketing material, blogs, or this Power's own inference. **Only usable to decide what to go and check** |
+
+### Industry numbers that are explicitly listed as uncitable
+
+This is one of the more unusual sections (`verification-policy.md`). All of the following are tagged `UNVERIFIED`:
+
+- "Players decide in the first 30/60 seconds" — no primary research found
+- "D1 retention of X% is healthy" — baselines vary wildly by genre, platform and region
+- "No more than 7±2 options" — Miller (1956) was about short-term memory chunk recall, **not a menu design rule**
+- "Text must be at least X px" — depends on viewing distance, screen size, contrast, moving backgrounds
+- "Shorter tutorials are better" — contradicted by Andersen et al. (CHI 2012)
+
+### Six evidence levels travel with every finding
+
+`direct_observation` › `instrumented` › `self_report` › `artifact_inspection` › `inference` › `assumption`
+
+Three hard lines:
+
+1. **`artifact_inspection` can never produce an experience conclusion.** Reading the code and learning the tutorial is unskippable is a fact; saying "so veterans will find it annoying" is `inference`
+2. **`instrumented` tells you what happened, never why**
+3. **When `self_report` and `direct_observation` disagree, record both.** A participant saying "it was fine" after eleven retries is itself the most valuable finding
+
+### Severity is scored, not felt
+
+Three axes (frequency × impact × workaround, each 1–3) map to `P0`–`P3`, with three override rules: safety issues escalate, mandatory legal or platform requirements are always P0, and **unconfirmed intent caps a finding at P1**. A severity without a recorded rationale is treated as no severity at all.
+
+---
+
+## Installation
+
+Kiro → Powers panel → install from:
+
+```
+https://github.com/hoycdanny/kiro-usability-expert
+```
+
+After installation you should have:
+
+```
+~/.kiro/powers/installed/kiro-usability-expert/
+├── POWER.md
+├── mcp.json          (empty mcpServers — this Power has no MCP)
+├── hooks/            (auto-guidance on prompt submit)
+├── steering/         (13 files)
+└── templates/        (8 files)
+```
+
+**No further setup.** No MCP server, no external dependencies, no configuration.
+
+### Language
+
+The Power adapts to the language you use, with no configuration. When it cannot tell, it defaults to Traditional Chinese.
+
+To pin a language, create `language-override.md` in your project's `.kiro/steering/`:
 
 ```markdown
 ---
-name: kiro-usability-expert
-displayName: 遊戲可用性評估專家
-description: 遊戲可用性的 Kiro Power，涵蓋新手引導評估、卡關點分析、遊戲 UI 啟發式、無障礙檢查與真人 playtest 設計
-keywords: [usability, onboarding, ux, playtest, accessibility, friction, heuristics]
+inclusion: auto
 ---
-
-# 遊戲可用性評估專家
-
-## Overview
-（這個 Power 提供什麼、AI 層與知識層怎麼分工）
-
-## 能力邊界（Knowledge Base 型態必須有）
-（這個 Power 做不到什麼——上游 agent 會照實轉述給使用者）
-
-## Core Behaviors
-- 語言：回應使用者使用的語言
-- **Steering-First：動手前先讀對應的 steering**
-
-
-## Steering 索引
-（任務領域 → steering 檔名的對照表）
-
-## Error Handling
-（常見失敗情境與處理方式）
+# Language Override
+- Respond in English for all interactions.
 ```
 
+---
 
+## Standalone use
 
-## 完成後怎麼接進 multi-agent studio
+You do not need the upstream multi-agent project. After installing, just ask:
 
-1. **安裝** Power：Kiro → Powers 面板 → 來源 `https://github.com/hoycdanny/kiro-usability-expert`
-2. **`.kiro/steering/global/powers-registry.md`**：在「Agent ↔ Power 對照表」加一列
-3. **`usability-tester` 的 `.md`**：加「領域知識來源」章節 + 「任務領域 → steering 檔案」對照表（照 `unity-team.md` 的格式抄），並寫明規範衝突優先順序：**實際錯誤訊息 > Power > 本專案規範**
-4. **刪掉 agent prompt 裡被本 Power 取代的手抄知識** — 這步最容易被跳過，但不刪就等於留了第二份會過時的副本，整個整合的意義就沒了
+- "Evaluate this game's onboarding" → Workflow 1
+- "Why are players dropping off at level 3?" → Workflow 2 (it will first ask what evidence you have)
+- "Check this UI for usability problems" → Workflow 3 (it will first ask who the target audience is)
+- "We are launching in the EU — what accessibility requirements apply?" → Workflow 4
+- "What should I instrument to analyse where players get stuck?" → Workflow 5
+- "Design a playtest — how many participants?" → Workflow 6
+- "The Japanese build's layout is broken" → Workflow 7
+- "Turn these findings into a report" → Workflow 8
 
+**It will ask you questions first.** Target audience, scope, development stage, available evidence, which difficulties are deliberate — without answers to those seven items, any conclusion is invalid.
 
-**驗證方式**：用 subagent 委派該 agent 做一次診斷任務，要它回報「讀了哪些 steering、引用其中一句具體內容」。**答不出具體內容就是沒真的讀到。**
+---
 
-## 完成度檢查清單
+## Integrating with the multi-agent studio
 
-- [ ] `POWER.md` 有 frontmatter（`name` / `displayName` / `description` / `keywords`）
-- [ ] 有入口 steering，且 `POWER.md` 明確指示先讀它
-- [ ] 有 `verification-policy.md`
-- [ ] 每條可能過期的斷言都標了查核日期
-- [ ] 明確寫出**能力邊界**（這個 Power 做不到什麼）
+1. **Install** the Power (above)
+2. **`.kiro/steering/global/powers-registry.md`**: add a row mapping `usability-tester` → `kiro-usability-expert`
+3. **`usability-tester`'s `.md`**: add a "domain knowledge source" section plus a task-area → steering-file table, and state the precedence for conflicting guidance:
 
-- [ ] 安裝後 `~/.kiro/powers/installed/kiro-usability-expert/` 有 `POWER.md` + `steering/`
-- [ ] `powers-registry.md` 已加列
-- [ ] 對應 agent 已加「領域知識來源」+ 對照表
-- [ ] **agent prompt 裡被取代的手抄知識已刪除**
-- [ ] subagent 診斷測試能引用 steering 裡的具體內容
+   **Observed player behaviour > mandatory legal and platform requirements > this Power > existing project conventions**
 
-## 相關
+4. **Delete the hand-copied knowledge in the agent prompt that this Power replaces** — the step most likely to be skipped, and skipping it leaves a second copy that will go stale
 
-- 上游專案：[kiro-multi-agent-game-studio](https://github.com/hoycdanny/kiro-multi-agent-game-studio)
-- 完整建置規格（含全部 18 個尚缺 Power）：[`docs/missing-powers.md`](https://github.com/hoycdanny/kiro-multi-agent-game-studio/blob/main/docs/missing-powers.md)
-- 參考範本：[`kiro-gaming-wallet-expert`](https://github.com/hoycdanny/kiro-gaming-wallet-expert)
+### Requirements when delivering upstream
+
+| Requirement | Detail |
+|---|---|
+| **Structured output preferred** | Use the schema in `templates/reports/usability-findings-report.json` |
+| **`evidence_level` is mandatory** | Upstream uses it to decide whether to relay a conclusion to the user |
+| **Relay the boundary verbatim** | Cannot play, cannot judge fun, cannot give legal advice — **these limits must reach the end user** |
+| **Never upgrade unverified items** | Upstream must not relay `inference` as fact |
+
+### Verifying the integration
+
+Delegate a diagnostic task to `usability-tester` via a subagent and ask it to report which steering files it read and to quote a specific line from one of them.
+
+**If it cannot quote anything specific, it did not actually read them.**
+
+---
+
+## Development
+
+This repository ships structural tests that check the Power's own consistency — that every steering file is registered in `POWER.md`, that all five READMEs link to each other, that referenced template paths exist, and that the controlled vocabularies stay in sync.
+
+```bash
+npm install
+npm test          # vitest --run
+npm run typecheck # tsc --noEmit
+```
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+---
+
+## Maintenance
+
+The content in this Power expires. When maintaining it:
+
+1. Re-read the claims register in `steering/verification-policy.md`
+2. Re-verify each primary source and update the checked date
+3. **Downgrade anything not re-checked within 12 months to `UNVERIFIED`**
+4. Pay particular attention to the high-expiry items:
+   - **Whether the EAA applies to video games** (member-state transposition and enforcement practice are still evolving)
+   - **Accessible Games Initiative tags** (the set will expand)
+   - **Game Accessibility Guidelines entries** (that site has no version number or changelog, so it must be re-read in full)
+   - **Numeric values in public platform documentation** (touch target sizes, safe areas)
+5. Update `CHANGELOG.md`
+
+---
+
+## Related
+
+- Upstream project: [kiro-multi-agent-game-studio](https://github.com/hoycdanny/kiro-multi-agent-game-studio)
+- Sibling Knowledge Base Powers: [`kiro-gaming-wallet-expert`](https://github.com/hoycdanny/kiro-gaming-wallet-expert) · [`kiro-slot-game-expert`](https://github.com/hoycdanny/kiro-slot-game-expert) · [`kiro-fish-game-expert`](https://github.com/hoycdanny/kiro-fish-game-expert)
 
 ## License
 

@@ -1,0 +1,166 @@
+{
+  "template_id": "accessibility-review",
+  "schema_version": "1.0.0",
+  "description": "遊戲無障礙的逐障別檢查清單。定義見 steering/accessibility-review.md 第 5 節。",
+  "checked_date": "2026-08-02",
+
+  "disclaimer": "本清單不是法律意見，也不是合規證明。無障礙法規的適用性必須由目標市場的執業律師判斷。",
+
+  "status_vocabulary": {
+    "pass": "已確認符合",
+    "fail": "已確認不符合",
+    "n/a": "不適用，需填 note 說明原因",
+    "needs_human_test": "必須以真人或輔具實測，不可靜態判定。不等於 pass"
+  },
+
+  "layer_vocabulary": {
+    "legal": "法規強制。不符合有法律責任",
+    "platform": "平台要求。不符合無法上架，見 steering/platform-requirements.md",
+    "guideline": "產業指引。自願性，無認證機制",
+    "practice": "最佳實踐。從實務歸納"
+  },
+
+  "scope": {
+    "target_markets": ["逐市場列出，決定法規層的適用性"],
+    "platforms": ["逐平台列出"],
+    "has_voice_or_text_chat": null,
+    "has_voice_chat_note": "若為 true，須評估 CVAA 適用性。見 steering/accessibility-review.md 第 2.1 節",
+    "has_in_game_purchase": null,
+    "has_in_game_purchase_note": "若為 true 且銷售至 EU，須由律師評估 EAA 電商要求的適用性（本 Power 標 UNVERIFIED）",
+    "is_web_based": null,
+    "is_web_based_note": "若為 true，WCAG 直接適用。遊戲的 web 周邊（官網、商店、帳號頁）一律適用且常被遺漏",
+    "declared_agi_tags": ["若已聲明 Accessible Games Initiative 標籤，逐一列出以便驗證一致性"]
+  },
+
+  "sections": [
+    {
+      "category": "visual",
+      "name": "視覺",
+      "items": [
+        { "id": "V-01", "check": "沒有僅以顏色傳達的關鍵資訊（狀態、陣營、可否互動、正確與錯誤）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "V-02", "check": "提供字級或 UI 縮放調整", "layer": "guideline", "status": "", "note": "" },
+        { "id": "V-03", "check": "提供色彩調整選項（色盲模式、可自訂關鍵色、對比強化）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "V-04", "check": "字幕與 UI 文字使用可讀性優先的字型，非純裝飾字型", "layer": "practice", "status": "", "note": "" },
+        { "id": "V-05", "check": "文字有背景襯底或描邊，不直接疊在複雜畫面上", "layer": "practice", "status": "", "note": "" },
+        { "id": "V-06", "check": "提供關閉或降低畫面特效的選項（螢幕震動、模糊、閃光、色差）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "V-07", "check": "關鍵資訊不僅以 meta UI（螢幕邊緣效果）傳達", "layer": "practice", "status": "", "note": "見 steering/ui-heuristics.md 第 4 節" },
+        { "id": "V-08", "check": "若有全盲支援目標：選單可被螢幕閱讀器或內建語音朗讀", "layer": "guideline", "status": "", "note": "" },
+        { "id": "V-09", "check": "對比度已在靜態擷圖上量測（下限檢查，非充分條件）", "layer": "practice", "status": "", "note": "" },
+        { "id": "V-10", "check": "顏色在色覺異常者身上實際可區分", "layer": "guideline", "status": "needs_human_test", "note": "模擬器只能篩出明顯問題" },
+        { "id": "V-11", "check": "文字在目標裝置與觀看距離下可讀", "layer": "practice", "status": "needs_human_test", "note": "無統一數值門檻，見 steering/accessibility-review.md 第 4 節" },
+        { "id": "V-12", "check": "動態背景下的文字可讀性", "layer": "practice", "status": "needs_human_test", "note": "" },
+        { "id": "V-13", "check": "螢幕閱讀器實際可完成完整流程", "layer": "guideline", "status": "needs_human_test", "note": "需熟悉該輔具的使用者，非開發者第一次用" }
+      ]
+    },
+    {
+      "category": "auditory",
+      "name": "聽覺",
+      "items": [
+        { "id": "A-01", "check": "所有語音對話有字幕", "layer": "guideline", "status": "", "note": "" },
+        { "id": "A-02", "check": "重要的非語音音訊有視覺替代（腳步方向、警示音、環境提示）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "A-03", "check": "字幕預設啟用", "layer": "guideline", "status": "", "note": "GAG Basic 級建議" },
+        { "id": "A-04", "check": "字幕含說話者標示（多角色情境）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "A-05", "check": "字幕大小、底色、透明度可調", "layer": "guideline", "status": "", "note": "" },
+        { "id": "A-06", "check": "音樂、語音、效果音音量可分別調整", "layer": "guideline", "status": "", "note": "" },
+        { "id": "A-07", "check": "提供單聲道輸出選項", "layer": "guideline", "status": "", "note": "單耳聽力者需要" },
+        { "id": "A-08", "check": "若有語音聊天：提供文字聊天替代", "layer": "legal", "status": "", "note": "可能涉及 CVAA，見 steering/accessibility-review.md 第 2.1 節" },
+        { "id": "A-09", "check": "若有語音聊天：提供語音轉文字或文字轉語音", "layer": "legal", "status": "", "note": "義務性須依目標市場評估" },
+        { "id": "A-10", "check": "字幕速度與停留時間跟得上", "layer": "practice", "status": "needs_human_test", "note": "逐語言檢查，見 steering/localization-usability.md 第 6 節" },
+        { "id": "A-11", "check": "字幕不與畫面關鍵資訊競爭注意力", "layer": "practice", "status": "needs_human_test", "note": "" },
+        { "id": "A-12", "check": "視覺替代線索在實際遊玩壓力下足夠", "layer": "practice", "status": "needs_human_test", "note": "" }
+      ]
+    },
+    {
+      "category": "motor",
+      "name": "動作",
+      "items": [
+        { "id": "M-01", "check": "提供完整輸入重映射（所有動作，不只部分）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-02", "check": "長按操作有「單次按下」替代", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-03", "check": "連續快速點擊有替代", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-04", "check": "同時多鍵操作有替代", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-05", "check": "QTE 與有時限的輸入可延長或關閉", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-06", "check": "靈敏度、死區、加速可調", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-07", "check": "震動可關閉", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-08", "check": "支援平台層級的輔助輸入裝置", "layer": "platform", "status": "", "note": "依平台提供的 API，見 steering/platform-requirements.md" },
+        { "id": "M-09", "check": "提供自動瞄準、輔助瞄準、自動移動等輔助選項", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-10", "check": "不要求同時使用兩手的特定姿勢而無替代", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-11", "check": "觸控目標尺寸與間距符合平台指引", "layer": "platform", "status": "", "note": "數值須當次查證，見 steering/platform-requirements.md 第 2.1 節" },
+        { "id": "M-12", "check": "可暫停（多人情境的例外已明確設計）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "M-13", "check": "以單手、切換式開關、眼動、頭控等輔具實際完成完整流程", "layer": "guideline", "status": "needs_human_test", "note": "需該輔具的實際使用者" },
+        { "id": "M-14", "check": "重映射後無無法達成的組合", "layer": "practice", "status": "needs_human_test", "note": "" },
+        { "id": "M-15", "check": "輔助選項真的讓任務可完成，而非只是變簡單一點", "layer": "practice", "status": "needs_human_test", "note": "" }
+      ]
+    },
+    {
+      "category": "cognitive",
+      "name": "認知",
+      "items": [
+        { "id": "C-01", "check": "提供難度調整，且調整項目具體（非僅簡單／普通／困難）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-02", "check": "難度可在遊戲中途更改，無懲罰", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-03", "check": "可跳過或簡化非核心的複雜子系統", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-04", "check": "目標與下一步隨時可查詢", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-05", "check": "已學過的機制可回查（圖鑑、說明、重看教學）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-06", "check": "文字使用清晰語言，長句已拆解", "layer": "practice", "status": "", "note": "" },
+        { "id": "C-07", "check": "不依賴玩家記住跨畫面的數值來做決策", "layer": "practice", "status": "", "note": "" },
+        { "id": "C-08", "check": "時間限制可延長或關閉（若非核心機制）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-09", "check": "可隨時存檔，或自動存檔頻率足夠", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-10", "check": "中斷後可回到接近原處", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-11", "check": "設定變更後被記住，不需每次重設", "layer": "guideline", "status": "", "note": "" },
+        { "id": "C-12", "check": "認知負荷可承受", "layer": "practice", "status": "needs_human_test", "note": "NASA-TLX 等，屬 self_report" },
+        { "id": "C-13", "check": "說明文字對目標客群可理解", "layer": "practice", "status": "needs_human_test", "note": "" },
+        { "id": "C-14", "check": "輔助選項足以讓認知障礙玩家完成核心循環", "layer": "guideline", "status": "needs_human_test", "note": "" }
+      ]
+    },
+    {
+      "category": "speech",
+      "name": "語音",
+      "items": [
+        { "id": "SP-01", "check": "不強制以語音輸入完成任何必要操作", "layer": "guideline", "status": "", "note": "" },
+        { "id": "SP-02", "check": "若有語音指令，提供按鍵或選單替代", "layer": "guideline", "status": "", "note": "" },
+        { "id": "SP-03", "check": "若有語音聊天，提供文字替代", "layer": "legal", "status": "", "note": "同 A-08" }
+      ]
+    },
+    {
+      "category": "vestibular_photosensitivity",
+      "name": "前庭與光敏（安全相關）",
+      "safety_note": "本類屬安全而非便利。處理應比一般無障礙項目保守，有疑慮時尋求專業量測。嚴重度覆寫規則見 templates/reports/severity-rubric.json。",
+      "items": [
+        { "id": "VP-01", "check": "提供關閉或降低攝影機晃動、動態模糊、視野搖擺的選項", "layer": "guideline", "status": "", "note": "" },
+        { "id": "VP-02", "check": "提供 FOV 調整（第一人稱遊戲）", "layer": "guideline", "status": "", "note": "" },
+        { "id": "VP-03", "check": "提供關閉閃光與強頻閃效果的選項", "layer": "guideline", "status": "", "note": "" },
+        { "id": "VP-04", "check": "若有可能觸發光敏反應的內容，提供啟動時警告", "layer": "platform", "status": "", "note": "部分平台要求顯示法定警語" },
+        { "id": "VP-05", "check": "VR：提供傳送移動替代平滑移動、固定參考框、舒適設定", "layer": "guideline", "status": "", "note": "" },
+        { "id": "VP-06", "check": "已檢視閃爍內容是否落入 WCAG 2.3.1 的關注範圍", "layer": "legal", "status": "", "note": "具體閾值須讀 W3C Understanding 文件，不引用二手數字" },
+        { "id": "VP-07", "check": "前庭不適是否被緩解", "layer": "practice", "status": "needs_human_test", "note": "需對動態敏感的受試者" },
+        { "id": "VP-08", "check": "光敏風險已由專業量測評估", "layer": "legal", "status": "needs_human_test", "note": "不要靠團隊主觀判斷" }
+      ]
+    },
+    {
+      "category": "cross_cutting",
+      "name": "跨類別",
+      "items": [
+        { "id": "XC-01", "check": "所有無障礙設定在首次啟動前或啟動時即可取用", "layer": "guideline", "status": "", "note": "最易漏且後果最嚴重的一項。若字幕開關藏在含語音關鍵資訊的教學之後，該功能對聽障玩家等同不存在" },
+        { "id": "XC-02", "check": "所有設定被記住並跨 session 保留", "layer": "guideline", "status": "", "note": "" },
+        { "id": "XC-03", "check": "設定選單本身符合無障礙要求", "layer": "guideline", "status": "", "note": "否則玩家無法抵達設定" },
+        { "id": "XC-04", "check": "若已聲明 AGI 標籤，逐一驗證標籤與實作一致", "layer": "guideline", "status": "", "note": "錯誤標註比不標註更糟" },
+        { "id": "XC-05", "check": "無障礙功能在所有支援語言下都可用", "layer": "practice", "status": "", "note": "見 steering/localization-usability.md" },
+        { "id": "XC-06", "check": "遊戲的 web 周邊（官網、商店、帳號、客服）已依 WCAG 檢查", "layer": "legal", "status": "", "note": "常被完全遺漏" }
+      ]
+    }
+  ],
+
+  "automated_tool_results": {
+    "note": "自動化工具的通過只能支持「未發現該工具能偵測的問題」，不能支持「無障礙合規」。見 steering/accessibility-review.md 第 6 節。",
+    "tools_used": [],
+    "coverage_limitations": "遊戲本體多以 GPU 繪製文字，網頁無障礙掃描器讀不到內容"
+  },
+
+  "summary": {
+    "pass_count": null,
+    "fail_count": null,
+    "na_count": null,
+    "needs_human_test_count": null,
+    "legal_layer_failures": null,
+    "legal_layer_note": "法規層與平台層的不符合項一律 P0，見 templates/reports/severity-rubric.json"
+  }
+}

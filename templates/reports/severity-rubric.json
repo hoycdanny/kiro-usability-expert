@@ -1,0 +1,79 @@
+{
+  "template_id": "severity-rubric",
+  "schema_version": "1.0.0",
+  "description": "可用性發現的嚴重度分級 rubric。三軸評分後映射到 P0-P3，並套用覆寫規則。定義見 steering/report-deliverables.md 第 2 節。",
+  "checked_date": "2026-08-02",
+  "axes": {
+    "frequency": {
+      "description": "多少比例的目標客群會遇到此問題",
+      "note": "必須綁定客群。同一問題對不同客群的頻率可能相反。",
+      "levels": {
+        "3": "幾乎所有目標客群都會遇到",
+        "2": "部分目標客群會遇到",
+        "1": "少數特定條件下才會遇到"
+      }
+    },
+    "impact": {
+      "description": "遇到時的後果嚴重程度",
+      "levels": {
+        "3": "無法繼續，或造成不可逆的損失（進度、資源、資料）",
+        "2": "需額外努力才能繼續",
+        "1": "造成困擾但不阻擋"
+      }
+    },
+    "workaround": {
+      "description": "玩家能否自行找到替代路徑",
+      "levels": {
+        "3": "無法繞過",
+        "2": "可繞過但不明顯，需自行摸索",
+        "1": "容易繞過"
+      }
+    }
+  },
+  "score_mapping": [
+    { "total_min": 8, "total_max": 9, "severity": "P0", "meaning": "阻擋性問題，上市前必修" },
+    { "total_min": 6, "total_max": 7, "severity": "P1", "meaning": "顯著損害體驗，應在本版修" },
+    { "total_min": 4, "total_max": 5, "severity": "P2", "meaning": "值得修，可排入後續版本" },
+    { "total_min": 3, "total_max": 3, "severity": "P3", "meaning": "記錄備查，優先度低" }
+  ],
+  "override_rules": [
+    {
+      "rule_id": "safety",
+      "condition": "涉及光敏性或前庭不適等安全問題",
+      "action": "一律至少 P1，多數情況應為 P0，不論頻率",
+      "reference": "steering/accessibility-review.md 第 5.6 節"
+    },
+    {
+      "rule_id": "mandatory_requirement",
+      "condition": "涉及法規強制要求或平台認證強制要求",
+      "action": "一律 P0，且必須標明依據條號或文件位置",
+      "reference": "steering/accessibility-review.md 第 2 節、steering/platform-requirements.md"
+    },
+    {
+      "rule_id": "intent_unconfirmed",
+      "condition": "尚未確認該困難是否為刻意的設計挑戰",
+      "action": "不得評定為 P0，最高 P1，並註明「待意圖確認」",
+      "reference": "steering/usability-general.md 第 2.2 節"
+    }
+  ],
+  "example": {
+    "finding_id": "INV-002",
+    "severity": "P1",
+    "severity_rationale": {
+      "frequency": 2,
+      "frequency_note": "5 位受試者中 4 位遇到，但皆為無同類型經驗者；3 位有經驗者皆未遇到",
+      "impact": 3,
+      "impact_note": "無法完成裝備更換，任務因此失敗",
+      "workaround": 2,
+      "workaround_note": "可從角色頁進入，但無提示指向該路徑",
+      "total": 7,
+      "overrides_applied": []
+    }
+  },
+  "usage_notes": [
+    "沒有 severity_rationale 的嚴重度等於沒有嚴重度。開發團隊有權質疑排序，質疑需要看得到依據。",
+    "rubric 提供的是一致性，不是客觀性。跨團隊比較分數沒有意義。",
+    "架構層（architecture）與參數層（parameter）的發現應分開列，成本量級差數個量級。",
+    "開發階段會影響排序邏輯，見 steering/report-deliverables.md 第 2.5 節。"
+  ]
+}

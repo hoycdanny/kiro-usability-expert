@@ -1,0 +1,130 @@
+{
+  "template_id": "ui-heuristic-evaluation",
+  "schema_version": "1.0.0",
+  "description": "遊戲 UI 的啟發式評估記錄表。啟發式定義見 steering/ui-heuristics.md 第 2、3 節；執行程序見第 5 節。",
+  "checked_date": "2026-08-02",
+
+  "method_limitation": "啟發式評估與使用者測試發現的問題集合不同，兩者互補不互替。本表的產出屬 artifact_inspection 或 inference，不得作為體驗結論。不要用本表結果宣稱「已完成可用性評估」。",
+
+  "prerequisites": {
+    "note": "步驟 3 未完成前不得開始評估，否則會把刻意設計判成缺陷。見 steering/ui-heuristics.md 第 5.1 節。",
+    "scope_defined": null,
+    "target_audience_defined": null,
+    "intentional_difficulties_documented": null,
+    "evaluator_count": null,
+    "evaluated_independently_before_merge": null,
+    "independence_note": "先獨立後合併是關鍵。討論會造成錨定，使不同評估者的發現趨同，降低覆蓋率。"
+  },
+
+  "layer_classification": {
+    "note": "本 Power 最重要的區分。見 steering/ui-heuristics.md 第 1 節。",
+    "world": "遊戲世界層：困難可能是產品",
+    "interface": "操作介面層：困難幾乎總是缺陷"
+  },
+
+  "nielsen_applicability": [
+    { "id": "N1", "heuristic": "系統狀態可見性", "game_verdict": "需改寫", "game_form": "世界狀態可刻意隱藏；玩家自身狀態與其行動的即時回饋必須可見" },
+    { "id": "N2", "heuristic": "系統與真實世界相符", "game_verdict": "部分適用", "game_form": "判準改為內部一致性：同一圖示、顏色、音效在全遊戲代表同一件事" },
+    { "id": "N3", "heuristic": "使用者控制與自由（undo）", "game_verdict": "需嚴格區分層級", "game_form": "世界層不可逆可以是設計；介面層必須可逆或有確認" },
+    { "id": "N4", "heuristic": "一致性與標準", "game_verdict": "完全適用，且更重要", "game_form": "圖示語言與按鍵語意全域一致；另須遵守平台慣例" },
+    { "id": "N5", "heuristic": "錯誤預防", "game_verdict": "需嚴格區分層級", "game_form": "世界層的失敗是設計；介面層的誤操作必須預防" },
+    { "id": "N6", "heuristic": "辨識優於記憶", "game_verdict": "適用但有例外", "game_form": "記憶可能是設計；介面層仍應辨識優先" },
+    { "id": "N7", "heuristic": "彈性與效率", "game_verdict": "完全適用", "game_form": "老手加速路徑。在遊戲中比一般軟體更重要" },
+    { "id": "N8", "heuristic": "美感與極簡設計", "game_verdict": "需重新解讀", "game_form": "資訊密度應與玩家當下的注意力預算相稱" },
+    { "id": "N9", "heuristic": "協助辨識、診斷、復原錯誤", "game_verdict": "最適用，最高價值", "game_form": "玩家必須能辨識自己為什麼失敗" },
+    { "id": "N10", "heuristic": "說明與文件", "game_verdict": "適用但形式不同", "game_form": "必須是遊戲內可回查；依賴 Wiki 等於引導失敗" }
+  ],
+
+  "game_heuristics_checklist": [
+    { "id": "G1", "check": "對相同輸入給出一致回應", "statically_verifiable": "partial", "status": "", "note": "" },
+    { "id": "G2", "check": "視野與攝影機不遮擋當前行動所需的資訊", "statically_verifiable": "partial", "status": "", "note": "" },
+    { "id": "G3", "check": "可自訂視覺、音訊、難度與速度", "statically_verifiable": "yes", "status": "", "note": "與 accessibility-review.json 重疊" },
+    { "id": "G4", "check": "可跳過非遊玩內容與高頻重複內容", "statically_verifiable": "yes", "status": "", "note": "" },
+    { "id": "G5", "check": "輸入配置直覺且可重新映射", "statically_verifiable": "yes", "status": "", "note": "" },
+    { "id": "G6", "check": "控制靈敏度與反應性可調", "statically_verifiable": "yes", "status": "", "note": "" },
+    { "id": "G7", "check": "狀態資訊在需要時可得", "statically_verifiable": "partial", "status": "", "note": "" },
+    { "id": "G8", "check": "提供指引、練習與可回查的說明", "statically_verifiable": "yes", "status": "", "note": "見 onboarding-review.json" },
+    { "id": "G9", "check": "視覺表現易於解讀，不迫使玩家做微管理", "statically_verifiable": "partial", "status": "", "note": "" },
+    { "id": "G10", "check": "電腦控制單位的行為可預測", "statically_verifiable": "no", "status": "needs_playtest", "note": "" },
+    { "id": "G11", "check": "可隨時暫停、存檔、離開並回到原處", "statically_verifiable": "yes", "status": "", "note": "" },
+    { "id": "G12", "check": "輸入延遲與回饋延遲在可接受範圍", "statically_verifiable": "partial", "status": "", "note": "可量測數值；可感知程度需實測" },
+    { "id": "G13", "check": "遵循平台慣例", "statically_verifiable": "yes", "status": "", "note": "見 steering/platform-requirements.md" },
+    { "id": "G14", "check": "多人情境：連線階段管理、斷線復原、對局中離開、作弊回報、新手老手分流", "statically_verifiable": "partial", "status": "", "note": "依 NGH 十類問題逐項檢查" },
+    { "id": "G15", "check": "不以單一感官通道傳達關鍵資訊", "statically_verifiable": "yes", "status": "", "note": "" },
+    { "id": "G16", "check": "文字在所有支援語言下版面不破", "statically_verifiable": "yes", "status": "", "note": "見 steering/localization-usability.md" }
+  ],
+
+  "ui_type_review": {
+    "note": "四分類見 steering/ui-heuristics.md 第 4 節。分類決定該用什麼標準檢查。",
+    "non_diegetic": { "elements": [], "findings": [] },
+    "diegetic": { "elements": [], "findings": [], "check": "摩擦是否服務於明確的設計目的？答不出目的即為缺陷" },
+    "spatial": { "elements": [], "findings": [], "check": "遮擋、深度混淆、多目標重疊、遠距離可讀性" },
+    "meta": { "elements": [], "findings": [], "check": "不可作為唯一的關鍵資訊通道" }
+  },
+
+  "static_checklist": {
+    "information_presentation": [
+      { "id": "IP-01", "check": "玩家自身狀態在需要決策時位於視野內", "status": "", "note": "" },
+      { "id": "IP-02", "check": "每個輸入都有立即的接收回饋", "status": "", "note": "" },
+      { "id": "IP-03", "check": "關鍵資訊不僅以顏色傳達", "status": "", "note": "" },
+      { "id": "IP-04", "check": "關鍵資訊不僅以音效傳達", "status": "", "note": "" },
+      { "id": "IP-05", "check": "關鍵資訊不僅以畫面效果傳達", "status": "", "note": "" },
+      { "id": "IP-06", "check": "同一圖示、顏色、音效在全遊戲語意一致", "status": "", "note": "" },
+      { "id": "IP-07", "check": "HUD 資訊密度在高壓與低壓情境分別檢視過", "status": "", "note": "" },
+      { "id": "IP-08", "check": "spatial UI 在多目標、遠距離、遮擋情境下測試過", "status": "", "note": "" },
+      { "id": "IP-09", "check": "文字在最小支援解析度與最遠預期觀看距離下可讀", "status": "needs_playtest", "note": "" }
+    ],
+    "operation_and_misoperation": [
+      { "id": "OP-01", "check": "破壞性操作有確認或可復原", "status": "", "note": "" },
+      { "id": "OP-02", "check": "破壞性操作與高頻操作在空間上分離", "status": "", "note": "" },
+      { "id": "OP-03", "check": "觸控目標尺寸與間距已量測", "status": "", "note": "" },
+      { "id": "OP-04", "check": "提供完整輸入重映射", "status": "", "note": "" },
+      { "id": "OP-05", "check": "偵測輸入裝置並同步顯示對應按鍵圖示", "status": "", "note": "" },
+      { "id": "OP-06", "check": "靈敏度、死區、震動、輔助等可調", "status": "", "note": "" },
+      { "id": "OP-07", "check": "長按、連點、同時多鍵操作有替代方案", "status": "", "note": "" },
+      { "id": "OP-08", "check": "遵循平台的確認與取消鍵慣例", "status": "", "note": "" }
+    ],
+    "navigation": [
+      { "id": "NV-01", "check": "任一畫面都有明確的返回路徑", "status": "", "note": "" },
+      { "id": "NV-02", "check": "返回不會遺失未儲存的輸入，或有提示", "status": "", "note": "" },
+      { "id": "NV-03", "check": "巢狀層級深度已盤點，深層項目有捷徑", "status": "", "note": "" },
+      { "id": "NV-04", "check": "不要求玩家記住前一頁的數值來做本頁決策", "status": "", "note": "" },
+      { "id": "NV-05", "check": "搜尋、篩選、排序在項目數大時可用", "status": "", "note": "" },
+      { "id": "NV-06", "check": "選單狀態在重新進入時保留", "status": "", "note": "" }
+    ],
+    "error_and_recovery": [
+      { "id": "ER-01", "check": "失敗後顯示失敗原因", "status": "", "note": "最高價值檢查項，對應 N9" },
+      { "id": "ER-02", "check": "錯誤訊息說明下一步，不只描述錯誤", "status": "", "note": "" },
+      { "id": "ER-03", "check": "連線、存檔、購買失敗有明確的復原路徑", "status": "", "note": "" },
+      { "id": "ER-04", "check": "可隨時暫停", "status": "", "note": "" },
+      { "id": "ER-05", "check": "中斷後可回到接近原處", "status": "", "note": "" },
+      { "id": "ER-06", "check": "存檔點與難點的距離已檢視", "status": "", "note": "" }
+    ],
+    "efficiency": [
+      { "id": "EF-01", "check": "高頻重複內容可跳過，且跳過選擇被記住", "status": "", "note": "" },
+      { "id": "EF-02", "check": "大量重複的手動操作有批次方式", "status": "", "note": "" },
+      { "id": "EF-03", "check": "老手加速路徑存在", "status": "", "note": "" },
+      { "id": "EF-04", "check": "不可跳過的內容清單已盤點，且每項有存在理由", "status": "", "note": "" }
+    ],
+    "cross_platform_language": [
+      { "id": "CP-01", "check": "所有支援語言下版面不破", "status": "", "note": "" },
+      { "id": "CP-02", "check": "所有支援輸入方式下皆可完成全部操作", "status": "", "note": "" },
+      { "id": "CP-03", "check": "所有支援平台的慣例差異已處理", "status": "", "note": "" }
+    ]
+  },
+
+  "coverage": {
+    "note": "未評估的範圍必須明列，否則讀者會誤以為已全面檢查。",
+    "screens_evaluated": [],
+    "screens_not_evaluated": [],
+    "resolutions_tested": [],
+    "input_methods_tested": [],
+    "locales_tested": []
+  },
+
+  "summary": {
+    "findings_count_by_severity": { "P0": null, "P1": null, "P2": null, "P3": null },
+    "evaluators_agreement": "每項發現有幾位評估者獨立發現。此數字是嚴重度的輸入之一",
+    "reporting_note": "正確表述：「已完成啟發式評估，發現 N 項。其中 M 項可靜態確認，K 項需使用者測試驗證。」"
+  }
+}

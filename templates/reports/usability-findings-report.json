@@ -1,0 +1,188 @@
+{
+  "template_id": "usability-findings-report",
+  "schema_version": "1.0.0",
+  "description": "可用性發現清單的結構化交付格式。欄位定義見 steering/report-deliverables.md 第 5 節；證據等級見 steering/verification-policy.md 第 3 節。",
+  "checked_date": "2026-08-02",
+
+  "report_meta": {
+    "report_id": "字串。穩定識別碼，跨輪可追蹤",
+    "created_date": "YYYY-MM-DD",
+    "round": "整數。第幾輪評估",
+    "scope": {
+      "target": "評估對象：整個遊戲 / 某流程 / 某畫面。必填且不可寫「全部」",
+      "target_audience": "目標客群。必填。無客群即無有效結論",
+      "platforms": ["逐平台列出"],
+      "input_methods": ["逐輸入方式列出"],
+      "locales": ["逐語言列出"],
+      "development_stage": "prototype | production | pre_launch | live",
+      "methods_used": ["heuristic_evaluation", "moderated_playtest", "telemetry_analysis", "accessibility_checklist"],
+      "sample_composition": "各分群各幾人。空格應標「不測」而非留白"
+    },
+    "not_covered": {
+      "description": "未涵蓋的範圍。這是可信度的來源，不可省略。",
+      "flows": ["未評估的流程或畫面"],
+      "platforms": ["未涵蓋的平台"],
+      "input_methods": ["未涵蓋的輸入方式"],
+      "locales": ["未涵蓋的語言"],
+      "audiences": ["未涵蓋的客群，例如 未成年玩家 / 使用輔具的玩家"],
+      "evidence_sources": ["未使用的證據來源，例如 無遙測資料"],
+      "known_confounds": ["已知的混淆變因，見 steering/friction-analysis.md 第 4 節"]
+    },
+    "evidence_ceiling": "本輪能達到的最高證據等級。只有程式碼時為 artifact_inspection，此時報告的主要產出是待驗證項而非問題清單。"
+  },
+
+  "findings": [
+    {
+      "finding_id": "INV-002",
+      "title": "無同類型經驗的玩家在背包中找不到裝備欄位",
+
+      "location": {
+        "flow": "背包 / 裝備管理",
+        "screen": "InventoryScreen",
+        "step": "首次開啟背包"
+      },
+
+      "friction_category": "discoverability",
+      "friction_category_options": [
+        "comprehension", "discoverability", "execution", "skill",
+        "information", "process", "technical", "motivation"
+      ],
+      "friction_category_note": "分類定義與排除順序見 steering/friction-analysis.md 第 2 節。technical 應轉給對應團隊，motivation 超出可用性範疇。",
+
+      "intent_status": "unconfirmed",
+      "intent_status_options": ["confirmed_defect", "confirmed_intentional", "unconfirmed"],
+      "intent_status_note": "unconfirmed 時不得評定為 P0。見 steering/usability-general.md 第 2.2 節。",
+
+      "evidence_level": "direct_observation",
+      "evidence_level_options": [
+        "direct_observation", "instrumented", "self_report",
+        "artifact_inspection", "inference", "assumption"
+      ],
+      "sample": "5 位無同類型經驗受試者中 4 位；3 位有同類型經驗者皆未遇到",
+      "sample_note": "小樣本不得換算為百分比。見 steering/verification-policy.md 第 7 節。",
+
+      "observation": "4 位受試者在首次開啟背包後未進入裝備欄位。平均停留 22 秒後關閉背包。其中 3 位隨後開啟角色頁並在該處找到裝備功能。1 位放棄並繼續遊玩。觀察段不含因果詞。",
+
+      "interpretation": {
+        "is_verified": false,
+        "candidate_explanations": [
+          "裝備欄位的視覺層級低於消耗品欄位，掃視順序未觸及",
+          "「裝備」分頁標籤的用詞與受試者預期詞彙不符",
+          "受試者預期裝備功能位於角色頁而非背包（3 位的後續行為支持此項）"
+        ],
+        "note": "三者互斥程度不高，可能並存。目前資料不足以區分。",
+        "how_to_distinguish": "以 A/B 比較兩種資訊架構；或在下一輪 playtest 的 retrospective 追問受試者當時在找什麼"
+      },
+
+      "severity": "P1",
+      "severity_rationale": {
+        "frequency": 2,
+        "impact": 3,
+        "workaround": 2,
+        "total": 7,
+        "overrides_applied": [],
+        "note": "intent_status 為 unconfirmed，依覆寫規則最高只能到 P1"
+      },
+
+      "change_layer": "parameter",
+      "change_layer_options": ["parameter", "architecture"],
+      "change_layer_note": "parameter 為改數值或設定；architecture 需重新設計。兩者成本差數個量級，不可混列。",
+
+      "recommendation": "短期（參數層）：背包首次開啟時將裝備分頁設為預設頁。長期（架構層，待驗證）：若候選解釋三成立，考慮將裝備入口移至角色頁。",
+
+      "acceptance_criteria": "無同類型經驗受試者中至少 4/5 於首次開啟背包後 15 秒內進入裝備欄位。未達標視為未解決。",
+
+      "source_ref": ["playtest-2026-07-15-P01", "playtest-2026-07-15-P03"],
+      "external_sources": [],
+      "status": "open",
+      "status_options": ["open", "in_progress", "fixed", "verified", "wont_fix", "not_a_defect"]
+    },
+
+    {
+      "finding_id": "A11Y-004",
+      "title": "字幕開關位於必須先通過含語音關鍵資訊的教學之後",
+      "location": { "flow": "設定 / 無障礙", "screen": "SettingsScreen", "step": "首次啟動" },
+      "friction_category": "discoverability",
+      "intent_status": "confirmed_defect",
+      "evidence_level": "artifact_inspection",
+      "sample": "不適用（靜態檢查）",
+      "observation": "字幕設定入口僅存在於主選單的設定頁。首次啟動流程在抵達主選單前包含一段含語音關鍵資訊的教學，該段無字幕且不可跳過。",
+      "interpretation": {
+        "is_verified": false,
+        "candidate_explanations": ["設定入口的可及時點未納入無障礙需求"],
+        "how_to_distinguish": "不需區分；此為結構性事實"
+      },
+      "severity": "P1",
+      "severity_rationale": {
+        "frequency": 1,
+        "frequency_note": "僅影響需要字幕的玩家，屬目標客群的子集",
+        "impact": 3,
+        "impact_note": "對聽障玩家而言此功能等同不存在，無法取得該段的關鍵資訊",
+        "workaround": 3,
+        "workaround_note": "無法繞過。設定入口在該段之後才存在",
+        "total": 7,
+        "overrides_applied": [],
+        "escalation_condition": "若團隊確認本作有無障礙合規義務（例如該段含通訊功能且目標市場適用 CVAA），則觸發 mandatory_requirement 覆寫規則，上調為 P0。此判定需法律確認，本 Power 不下結論。",
+        "note": "本例示範：分數映射得 P1，覆寫規則的觸發條件另行標明而非直接套用。見 steering/accessibility-review.md 第 5.7 節、templates/reports/severity-rubric.json。"
+      },
+      "change_layer": "architecture",
+      "recommendation": "將無障礙設定入口提前至首次啟動即可取用，或為該段教學加上預設開啟的字幕。",
+      "acceptance_criteria": "字幕可在抵達任何含語音關鍵資訊的內容之前開啟，且設定跨 session 保留。",
+      "source_ref": ["accessibility-checklist-2026-07-20"],
+      "external_sources": [
+        {
+          "claim": "Game Accessibility Guidelines 的 Basic 級建議字幕預設啟用",
+          "confidence": "HIGH",
+          "url": "https://gameaccessibilityguidelines.com/full-list/",
+          "checked_date": "2026-08-02"
+        }
+      ],
+      "status": "open"
+    }
+  ],
+
+  "pending_verification": [
+    {
+      "question": "玩家在移除所有提示後能否完成同類任務（FTUE 段 5）",
+      "why_unanswered": "本輪未執行無提示複測",
+      "proposed_method": "無提示複測，見 steering/onboarding-evaluation.md 第 6.1 節",
+      "required_sample": "5 位無同類型經驗受試者",
+      "acceptance_criteria": "至少 4/5 於 3 分鐘內完成任務 T，且至少 4/5 能正確說出機制 M 的用途"
+    },
+    {
+      "question": "字幕在各語言下的實際可讀速度",
+      "why_unanswered": "需真人實測，靜態檢查無法判定",
+      "proposed_method": "逐語言實機觀看，見 steering/accessibility-review.md 第 7 節",
+      "required_sample": "每語言至少 2 位母語者",
+      "acceptance_criteria": "受試者能在不暫停的情況下讀完每段字幕"
+    }
+  ],
+
+  "pending_intent_confirmation": [
+    {
+      "location": "第 3 關 / Boss 戰第二階段",
+      "observation": "5 位受試者中 5 位在此階段失敗至少 3 次，其中 3 位無法說出失敗原因",
+      "question_for_designer": "此階段的高失敗率是否為刻意設計？若是，失敗原因的可辨識性是否也在設計考量內？",
+      "dual_conclusion": {
+        "if_intentional": "難度本身不構成缺陷，但「無法辨識失敗原因」仍為缺陷，應獨立處理",
+        "if_unintentional": "屬技巧性或理解性摩擦，需先排除理解性因素再考慮難度調整"
+      }
+    }
+  ],
+
+  "instrumentation_gaps": [
+    {
+      "question_blocked": "玩家放棄第 3 關前的最後動作是什麼",
+      "missing_events": ["content_attempt_abandoned.last_action"],
+      "reference": "templates/instrumentation/ftue-telemetry-schema.json"
+    }
+  ],
+
+  "usage_notes": [
+    "本檔為 schema 範本，findings 陣列中的兩筆為填寫示範，實際使用時應替換。",
+    "欄位名為英文（機器讀取），敘述欄位用使用者語言。見 steering/language-zh-tw.md 第 3 節。",
+    "沒有 evidence_level 的發現不得寫入報告。",
+    "沒有 acceptance_criteria 的建議不得交付。",
+    "pending_verification 與 pending_intent_confirmation 在只有程式碼的情況下是主要交付價值，不是附屬章節。"
+  ]
+}

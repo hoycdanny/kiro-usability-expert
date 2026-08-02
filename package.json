@@ -1,0 +1,17 @@
+{
+  "name": "kiro-usability-expert",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Kiro Power — engine- and genre-agnostic game usability advisor covering FTUE evaluation, friction analysis, UI heuristics, accessibility, telemetry instrumentation, playtest design and report delivery, with confidence-annotated sources",
+  "scripts": {
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "fast-check": "^3.22.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

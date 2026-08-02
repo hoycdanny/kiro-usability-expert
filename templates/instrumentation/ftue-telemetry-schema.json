@@ -1,0 +1,147 @@
+{
+  "template_id": "ftue-telemetry-schema",
+  "schema_version": "1.0.0",
+  "description": "可用性遙測的事件 schema 範本，涵蓋 FTUE、卡關、介面、設定四組。設計原則見 steering/telemetry-instrumentation.md。",
+  "checked_date": "2026-08-02",
+
+  "design_principle": "不要從「該埋什麼」開始，要從「要回答什麼」開始。從前者開始會產出一份誰也不會實作的百項事件清單。先列出要回答的問題，再倒推最小事件集。",
+
+  "naming_conventions": {
+    "event_name": "snake_case，名詞_動詞過去式 或 領域_動作",
+    "field_name": "snake_case",
+    "controlled_vocabulary_values": "snake_case 英文，不可本地化",
+    "timestamps": "UTC，ISO 8601",
+    "booleans": "is_ 或 has_ 前綴",
+    "language_note": "事件名與欄位名一律英文，即使產品是中文的。本地化會使查詢與跨版本比對失效。"
+    },
+
+  "common_fields": {
+    "note": "每個事件都必須帶。缺任一項都會在分析時造成無法控制的混淆變因。",
+    "event_name": { "type": "string", "required": true },
+    "event_schema_version": { "type": "string", "required": true, "why": "事件定義會改。沒有這欄，改過之後資料看起來仍可比較但實際已不可比，且沒人會發現" },
+    "session_id": { "type": "string", "required": true, "why": "串起同一次遊玩；缺了無法算步驟間耗時與還原序列" },
+    "player_id": { "type": "string", "required": true, "why": "匿名或假名 ID。缺了無法區分「一人試十次」與「十人各試一次」" },
+    "client_ts": { "type": "string", "required": true, "why": "本機時間戳" },
+    "server_ts": { "type": "string", "required": true, "why": "校正時鐘偏移。只用本機時間會被裝置時鐘錯誤污染" },
+    "build_version": { "type": "string", "required": true, "why": "版本切分；缺了變更效果被稀釋" },
+    "platform": { "type": "string", "required": true },
+    "device_tier": { "type": "string", "required": true, "why": "低階裝置的掉幀會偽裝成難度問題" },
+    "input_method": { "type": "string", "required": true, "enum": ["gamepad", "keyboard_mouse", "touch", "motion", "other"] },
+    "locale": { "type": "string", "required": true, "why": "缺了某語言的版面破圖問題會被平均掉" },
+    "is_internal": { "type": "boolean", "required": true, "why": "排除內部測試流量" },
+    "player_cohort": { "type": "string", "required": true, "enum": ["new", "returning", "continuous", "prior_title"], "why": "技能分佈是最強的混淆變因" }
+  },
+
+  "contextual_fields": {
+    "attempt_index": { "type": "integer", "applies_to": "任何可重試的內容", "why": "沒有這個欄位就無法做卡關分析" },
+    "elapsed_ms_since_step_start": { "type": "integer" },
+    "fps_p50": { "type": "number", "why": "排除技術性摩擦" },
+    "fps_p05": { "type": "number" },
+    "network_rtt_ms": { "type": "integer" },
+    "accessibility_settings": { "type": "object", "why": "已啟用的無障礙設定快照" },
+    "difficulty_setting": { "type": "string" },
+    "is_first_time": { "type": "boolean", "why": "區分首次與重複，否則兩者互相稀釋" }
+  },
+
+  "event_groups": [
+    {
+      "group": "ftue",
+      "answers": "FTUE 六段模型的逐段漏斗。見 steering/onboarding-evaluation.md 第 2 節。",
+      "sampling": "不可抽樣。每個玩家只發生一次，低頻高價值。",
+      "events": [
+        { "name": "app_launch_first", "fields": [], "segment": 1 },
+        { "name": "blocking_step_shown", "fields": ["step_id", "step_type"], "step_type_enum": ["login", "tos", "download", "setting", "cutscene", "permission", "other"], "segment": 1 },
+        { "name": "blocking_step_completed", "fields": ["step_id", "step_type", "elapsed_ms_since_step_start"], "segment": 1 },
+        { "name": "ftue_step_shown", "fields": ["step_id"], "segment": 2, "note": "逐步漏斗的分母" },
+        { "name": "ftue_step_completed", "fields": ["step_id", "elapsed_ms_since_step_start", "retry_count"], "segment": 2, "note": "逐步漏斗的分子" },
+        { "name": "ftue_step_skipped", "fields": ["step_id", "skip_method"], "segment": 2 },
+        { "name": "first_meaningful_action", "fields": ["action_id", "elapsed_ms_since_step_start"], "segment": 2 },
+        { "name": "first_objective_completed", "fields": ["objective_id"], "segment": 3 },
+        { "name": "first_failure", "fields": ["failure_reason", "context"], "segment": 4, "note": "failure_reason 是整組裡最有價值的欄位" },
+        { "name": "ftue_completed", "fields": ["total_duration_ms", "skipped_step_ids"], "segment": 5 },
+        { "name": "app_launch_returning", "fields": ["hours_since_last_session", "resume_point"], "segment": 6 },
+        { "name": "session_end", "fields": ["last_step_id", "end_reason"], "end_reason_enum": ["quit", "crash", "background", "timeout"], "note": "end_reason 必須區分主動退出與崩潰，否則技術問題會被算成可用性問題" }
+      ]
+    },
+    {
+      "group": "friction",
+      "answers": "卡關位置、重試模式、失敗原因分佈、放棄前的行為。見 steering/friction-analysis.md。",
+      "events": [
+        { "name": "content_attempt_started", "fields": ["content_id", "attempt_index", "is_first_time"] },
+        { "name": "content_attempt_completed", "fields": ["content_id", "attempt_index", "duration_ms", "performance_metrics"] },
+        { "name": "content_attempt_failed", "fields": ["content_id", "attempt_index", "failure_reason", "progress_pct"], "note": "失敗原因分佈是摩擦分析的核心資料" },
+        { "name": "content_attempt_abandoned", "fields": ["content_id", "attempt_index", "progress_pct", "last_action"], "note": "區分失敗與放棄。last_action 是放棄原因的關鍵線索" },
+        { "name": "objective_viewed", "fields": ["objective_id", "view_method"], "view_method_enum": ["auto", "manual"] },
+        { "name": "hint_shown", "fields": ["hint_id"] },
+        { "name": "hint_dismissed", "fields": ["hint_id", "display_ms"], "note": "搭配上一項可判斷提示是否被讀完" }
+      ]
+    },
+    {
+      "group": "interface",
+      "answers": "反覆開關、找不到目標、誤觸、功能曝光與使用的落差。見 steering/ui-heuristics.md。",
+      "events": [
+        { "name": "screen_opened", "fields": ["screen_id", "entry_path"] },
+        { "name": "screen_closed", "fields": ["screen_id", "dwell_ms"] },
+        { "name": "ui_element_impression", "fields": ["element_id", "screen_id"], "note": "與下一項搭配是回答「老玩家為什麼不用新功能」的唯一方法" },
+        { "name": "ui_element_activated", "fields": ["element_id", "screen_id"] },
+        { "name": "misclick_corrected", "fields": ["element_id", "corrected_within_ms"], "note": "誤觸偵測：誤觸後立即反向操作" },
+        { "name": "navigation_backtrack", "fields": ["from_screen", "to_screen", "depth"] },
+        { "name": "search_performed", "fields": ["screen_id", "has_results"], "note": "找不到東西的直接訊號" }
+      ]
+    },
+    {
+      "group": "settings_accessibility",
+      "answers": "預設值是否合適、無障礙功能的可發現性。見 steering/accessibility-review.md。",
+      "events": [
+        { "name": "setting_changed", "fields": ["setting_id", "from_value", "to_value", "trigger_context"], "trigger_context_enum": ["first_launch", "after_problem", "browsing"], "note": "trigger_context 區分「首次啟動時設定」與「遇到問題後設定」" },
+        { "name": "accessibility_feature_enabled", "fields": ["feature_id", "session_count_at_enable"], "note": "session_count_at_enable 可揭露「設定藏太深」：若字幕使用者平均在第 4 次 session 才開啟，代表功能存在但難以發現" },
+        { "name": "settings_screen_reached", "fields": ["entry_point", "elapsed_since_launch_ms"], "note": "對應無障礙檢查的 XC-01" }
+      ]
+    }
+  ],
+
+  "controlled_vocabulary_example": {
+    "failure_reason": {
+      "note": "必須是受控詞彙，不可用自由文字，否則無法彙總。需要細節時另開 failure_detail 欄。",
+      "example_values": ["out_of_health", "out_of_time", "fell_off_map", "objective_lost", "resource_depleted", "wrong_target", "disconnected", "unknown"]
+    }
+  },
+
+  "sampling_policy": [
+    { "event_group": "ftue", "policy": "full", "reason": "每玩家一次，量小價值高。抽樣會直接毀掉早期漏斗分析" },
+    { "event_group": "friction", "policy": "full", "reason": "失敗事件是核心資料" },
+    { "event_group": "interface", "policy": "sampled_or_full", "reason": "高頻事件可抽樣，但需記錄抽樣率" },
+    { "event_group": "settings_accessibility", "policy": "full", "reason": "低頻" }
+  ],
+
+  "pre_launch_validation": {
+    "note": "埋了不等於送得出去。分析時才發現資料是空的是極常見的浪費。見 steering/telemetry-instrumentation.md 第 7 節。",
+    "checks": [
+      "走一遍流程，逐事件在後台確認收到",
+      "檢查必填欄位的 null 率",
+      "列出各受控詞彙欄位的實際 distinct 值，確認無意外值",
+      "確認 ftue_step_shown 數 >= ftue_step_completed 數",
+      "確認同 session 內事件時間戳單調遞增",
+      "逐平台、逐語言驗證，不要只測開發機",
+      "確認 is_internal 對內部帳號生效"
+    ]
+  },
+
+  "privacy": {
+    "note": "本節為技術預設做法，不是合規判定。實際義務須由目標市場的執業律師確認。",
+    "principles": [
+      "資料最小化：只收回答既定問題所需的欄位，不要「先收著以後可能有用」",
+      "使用匿名或假名 ID，不要用電子郵件或裝置唯一識別碼",
+      "不要把玩家輸入的自由文字（暱稱、聊天內容）放進遙測",
+      "明確定義保存期限並實作自動刪除",
+      "依目標市場要求提供同意與退出，且退出後確保真的不送",
+      "若可能有未成年玩家，適用更嚴格的要求。見 steering/research-ethics-consent.md"
+    ]
+  },
+
+  "usage_notes": [
+    "本檔為 schema 設計範本，與遙測平台和 SDK 無關。實作細節依所用服務而異。",
+    "遙測只能說發生了什麼，不能說為什麼。原因推論的限制見 steering/friction-analysis.md 第 3 節。",
+    "埋點缺口清單本身是高價值的低成本產出。只有程式碼時，這通常是最有用的交付物。"
+  ]
+}
